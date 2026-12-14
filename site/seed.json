@@ -1,0 +1,232 @@
+{
+  "extra": {
+    "台灣GDP官方": {
+      "value": {
+        "2026": 13.28,
+        "2027": 6.51
+      },
+      "asof": "2026-11-27",
+      "source": "https://eng.dgbas.gov.tw/News_Content.aspx?n=4438&s=236907",
+      "basis": "全年實質 GDP 年增率",
+      "status": "seed"
+    },
+    "FED SEP": {
+      "value": {
+        "GDP": {
+          "2026": 2.9,
+          "2027": 2.5,
+          "2028": 2.2
+        }
+      },
+      "asof": "2026-12-09",
+      "source": "https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm?v=2",
+      "basis": "Q4/Q4",
+      "status": "seed"
+    },
+    "全球基金流向": {
+      "value": {
+        "全球股票": -73.1,
+        "美國股票": -209.20000000000002,
+        "歐洲股票": 104.39999999999999,
+        "亞洲股票": 12.2,
+        "科技股": 6.3,
+        "金融股": -9.98,
+        "工業股": -7.720000000000001,
+        "全球債券": -20.4,
+        "貨幣市場": 335.6,
+        "黃金及貴金屬": 7.58,
+        "能源": -1.06,
+        "新興市場股票": -12.6,
+        "新興市場債券": -10
+      },
+      "asof": "2026-12-09",
+      "source": "https://www.reuters.com/world/china/global-markets-flows-graphic-2026-12-11/",
+      "basis": "LSEG Lipper；週；億美元",
+      "status": "seed"
+    },
+    "FED 政策指令": {
+      "value": {
+        "政策利率下限": 4,
+        "政策利率上限": 4.25,
+        "政策": "維持充足準備金的短期公債購買；非傳統QE"
+      },
+      "asof": "2026-12-09",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a1.htm",
+      "basis": "",
+      "status": "seed"
+    }
+  },
+  "valuations": {
+    "TW": {
+      "pe": 20.03,
+      "asof": "2026-11-30",
+      "source": "https://m.esunsec.com.tw/news/instant-detail.aspx?id=%7BDDEFD3E1-A5A8-4BF5-8D33-9E945D23BA2D%7D",
+      "pb": {
+        "value": 3.37,
+        "asof": "2026-11-30",
+        "source": "https://m.esunsec.com.tw/news/instant-detail.aspx?id=%7BDDEFD3E1-A5A8-4BF5-8D33-9E945D23BA2D%7D",
+        "basis": "",
+        "status": "seed"
+      }
+    },
+    "US": {
+      "pe": 23.911,
+      "asof": "2026-12-11",
+      "source": "https://www.gurufocus.com/economic_indicators/57/sp-500-pe-ratio?r=a002e7d405e805b34c1be516dcaa8203",
+      "forward": {
+        "value": 16.6,
+        "asof": "2026-12-11",
+        "source": "https://insight.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_121126.pdf#page=1",
+        "basis": "未來12個月",
+        "status": "seed"
+      },
+      "forward_stats": {
+        "5": 19.7,
+        "10": 19.1,
+        "source": "https://insight.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_121126.pdf#page=1"
+      }
+    }
+  },
+  "flows": [
+    {
+      "name": "全球股票",
+      "value": -73.1,
+      "asof": "2026-12-09",
+      "source": "https://www.reuters.com/world/china/global-markets-flows-graphic-2026-12-11/",
+      "basis": "Reuters / LSEG Lipper；週淨流量；億美元"
+    },
+    {
+      "name": "美國股票",
+      "value": -209.20000000000002,
+      "asof": "2026-12-09",
+      "source": "https://www.reuters.com/world/china/global-markets-flows-graphic-2026-12-11/",
+      "basis": "Reuters / LSEG Lipper；週淨流量；億美元"
+    },
+    {
+      "name": "歐洲股票",
+      "value": 104.39999999999999,
+      "asof": "2026-12-09",
+      "source": "https://www.reuters.com/world/china/global-markets-flows-graphic-2026-12-11/",
+      "basis": "Reuters / LSEG Lipper；週淨流量；億美元"
+    },
+    {
+      "name": "亞洲股票",
+      "value": 12.2,
+      "asof": "2026-12-09",
+      "source": "https://www.reuters.com/world/china/global-markets-flows-graphic-2026-12-11/",
+      "basis": "Reuters / LSEG Lipper；週淨流量；億美元"
+    },
+    {
+      "name": "科技股",
+      "value": 6.3,
+      "asof": "2026-12-09",
+      "source": "https://www.reuters.com/world/china/global-markets-flows-graphic-2026-12-11/",
+      "basis": "Reuters / LSEG Lipper；週淨流量；億美元"
+    },
+    {
+      "name": "金融股",
+      "value": -9.98,
+      "asof": "2026-12-09",
+      "source": "https://www.reuters.com/world/china/global-markets-flows-graphic-2026-12-11/",
+      "basis": "Reuters / LSEG Lipper；週淨流量；億美元"
+    },
+    {
+      "name": "工業股",
+      "value": -7.720000000000001,
+      "asof": "2026-12-09",
+      "source": "https://www.reuters.com/world/china/global-markets-flows-graphic-2026-12-11/",
+      "basis": "Reuters / LSEG Lipper；週淨流量；億美元"
+    },
+    {
+      "name": "全球債券",
+      "value": -20.4,
+      "asof": "2026-12-09",
+      "source": "https://www.reuters.com/world/china/global-markets-flows-graphic-2026-12-11/",
+      "basis": "Reuters / LSEG Lipper；週淨流量；億美元"
+    },
+    {
+      "name": "貨幣市場",
+      "value": 335.6,
+      "asof": "2026-12-09",
+      "source": "https://www.reuters.com/world/china/global-markets-flows-graphic-2026-12-11/",
+      "basis": "Reuters / LSEG Lipper；週淨流量；億美元"
+    },
+    {
+      "name": "黃金及貴金屬",
+      "value": 7.58,
+      "asof": "2026-12-09",
+      "source": "https://www.reuters.com/world/china/global-markets-flows-graphic-2026-12-11/",
+      "basis": "Reuters / LSEG Lipper；週淨流量；億美元"
+    },
+    {
+      "name": "能源",
+      "value": -1.06,
+      "asof": "2026-12-09",
+      "source": "https://www.reuters.com/world/china/global-markets-flows-graphic-2026-12-11/",
+      "basis": "Reuters / LSEG Lipper；週淨流量；億美元"
+    },
+    {
+      "name": "新興市場股票",
+      "value": -12.6,
+      "asof": "2026-12-09",
+      "source": "https://www.reuters.com/world/china/global-markets-flows-graphic-2026-12-11/",
+      "basis": "Reuters / LSEG Lipper；週淨流量；億美元"
+    },
+    {
+      "name": "新興市場債券",
+      "value": -10,
+      "asof": "2026-12-09",
+      "source": "https://www.reuters.com/world/china/global-markets-flows-graphic-2026-12-11/",
+      "basis": "Reuters / LSEG Lipper；週淨流量；億美元"
+    },
+    {
+      "name": "全球股票",
+      "value": -227.3,
+      "asof": "2026-11-25",
+      "source": "https://www.reuters.com/world/china/global-markets-flows-graphic-2026-11-27/",
+      "basis": "Reuters / LSEG Lipper；週淨流量；億美元"
+    },
+    {
+      "name": "美國股票",
+      "value": -305.7,
+      "asof": "2026-11-25",
+      "source": "https://www.reuters.com/world/china/global-markets-flows-graphic-2026-11-27/",
+      "basis": "Reuters / LSEG Lipper；週淨流量；億美元"
+    },
+    {
+      "name": "亞洲股票",
+      "value": -27.5,
+      "asof": "2026-11-25",
+      "source": "https://www.reuters.com/world/china/global-markets-flows-graphic-2026-11-27/",
+      "basis": "Reuters / LSEG Lipper；週淨流量；億美元"
+    },
+    {
+      "name": "全球債券",
+      "value": -35.099999999999994,
+      "asof": "2026-11-25",
+      "source": "https://www.reuters.com/world/china/global-markets-flows-graphic-2026-11-27/",
+      "basis": "Reuters / LSEG Lipper；週淨流量；億美元"
+    },
+    {
+      "name": "貨幣市場",
+      "value": -494.20000000000005,
+      "asof": "2026-11-25",
+      "source": "https://www.reuters.com/world/china/global-markets-flows-graphic-2026-11-27/",
+      "basis": "Reuters / LSEG Lipper；週淨流量；億美元"
+    },
+    {
+      "name": "全球股票",
+      "value": 171.4,
+      "asof": "2026-12-02",
+      "source": "https://www.investing.com/news/economy-news/weekly-inflows-return-to-global-equity-funds-led-by-purchases-in-europe-5066762",
+      "basis": "Reuters / LSEG Lipper；週淨流量；億美元"
+    },
+    {
+      "name": "歐洲股票",
+      "value": 116.5,
+      "asof": "2026-12-02",
+      "source": "https://www.investing.com/news/economy-news/weekly-inflows-return-to-global-equity-funds-led-by-purchases-in-europe-5066762",
+      "basis": "Reuters / LSEG Lipper；週淨流量；億美元"
+    }
+  ]
+}

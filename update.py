@@ -86,6 +86,8 @@ from metrics import integrate
 try: metric_rows,valuations=integrate(now,old,extra,diagnostics,b)
 except Exception as e:
  diagnostics['V3.1 metrics']=type(e).__name__;metric_rows=old.get('metric_rows',{});valuations=old.get('valuations',{})
+from seed import apply
+flow_history=apply(now,old,extra,metric_rows,valuations)
 for k,alt in [('USD/TWD','台幣官方日線'),('USD/JPY','日圓官方日線'),('USD/KRW','韓元官方日線')]:
  if a[k].get('status')!='ok' and b[alt].get('status')=='ok':a[k]=dict(b[alt],source=b[alt]['source']+'（日線備援）')
 def delta(d,k,n):
@@ -106,9 +108,11 @@ scores={}; market_factors={}; factor_notes={}
 for k,w in weights.items():
  f=base.copy(); notes=['2年殖利率與隔夜利率差（代理）','公債及MBS持有量4週變化（代理）','M2年增率','NFCI四週變化','WTI約一月變化','IMF全年GDP預測差','缺少估值','缺少實際資金流','三幣平均約一月變化']
  g=extra['台美全年GDP預測']; c='TWN' if k=='台股' else 'USA'
- if g.get('status')=='ok':
-  current=g['value'][c+' '+str(now.year)]; nxt=g['value'][c+' '+str(now.year+1)]; baseline=3 if c=='TWN' else 2
-  f[5]=signal(.6*(nxt-baseline)+.2*(current-baseline)+.2*(nxt-current),2);notes[5]='IMF GDP 水準與放緩綜合（未回測）'
+ official=extra.get('台灣GDP官方' if c=='TWN' else 'FED SEP',{}); ov=official.get('value',{}); ov=ov if c=='TWN' else ov.get('GDP',{}); current=ov.get(str(now.year)); nxt=ov.get(str(now.year+1)); official_ok=official.get('status') in ('ok','seed','manual') and current is not None and nxt is not None
+ if official_ok or g.get('status')=='ok':
+  if not official_ok: current=g['value'][c+' '+str(now.year)]; nxt=g['value'][c+' '+str(now.year+1)]
+  baseline=3 if c=='TWN' else 2
+  f[5]=signal(.6*(nxt-baseline)+.2*(current-baseline)+.2*(nxt-current),2);notes[5]=('主計總處' if c=='TWN' else 'FED SEP Q4/Q4')+' GDP（未回測）' if official_ok else 'IMF GDP 備援（未回測）'
  z=extra['台股外資淨買賣超']
  if k=='台股' and fresh(z,5):f[7]=signal(z['series'][-1][1]/1e9,20);notes[7]='TWSE單日外資淨買賣超（非全球基金流）'
  v=valuations.get('TW' if k=='台股' else 'US',{}); pct=v.get('stats',{}).get('10',{}).get('percentile')
@@ -121,5 +125,5 @@ history=old.get('history',[]);history.append({'time':now.isoformat(),**{k:v['sco
 for group in [a,b,intr,extra]:
  for k,x in group.items():
   if x.get('status') not in ('ok','research'):diagnostics.setdefault(k,x.get('status','missing'))
-result={**old,'ai_budget':ai_budget,'metric_rows':metric_rows,'valuations':valuations,'updated':now.isoformat(),'market':a,'macro':b,'intraday':intr,'manual':manual,'extra':extra,'diagnostics':diagnostics,'factors':market_factors['台股'],'market_factors':market_factors,'factor_notes':factor_notes,'weights':weights,'scores':scores,'history':history[-1460:]}
+result={**old,'flow_history':flow_history,'ai_budget':ai_budget,'metric_rows':metric_rows,'valuations':valuations,'updated':now.isoformat(),'market':a,'macro':b,'intraday':intr,'manual':manual,'extra':extra,'diagnostics':diagnostics,'factors':market_factors['台股'],'market_factors':market_factors,'factor_notes':factor_notes,'weights':weights,'scores':scores,'history':history[-1460:]}
 tmp=P.with_suffix('.tmp');tmp.write_text(json.dumps(result,ensure_ascii=False,allow_nan=False));tmp.replace(P)
