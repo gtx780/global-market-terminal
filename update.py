@@ -76,6 +76,10 @@ def nyfed():
 collect('NY Fed 公債購買成交',nyfed)
 from enrich import enrich
 enrich(now,old,b,extra,diagnostics)
+from ai_research import research
+try: ai_budget=research(now,old,extra,diagnostics)
+except Exception as e:
+ diagnostics["AI research"]=type(e).__name__; ai_budget=old.get("ai_budget",{})
 for k,alt in [('USD/TWD','台幣官方日線'),('USD/JPY','日圓官方日線'),('USD/KRW','韓元官方日線')]:
  if a[k].get('status')!='ok' and b[alt].get('status')=='ok':a[k]=dict(b[alt],source=b[alt]['source']+'（日線備援）')
 def delta(d,k,n):
@@ -108,6 +112,6 @@ for k,w in weights.items():
 history=old.get('history',[]);history.append({'time':now.isoformat(),**{k:v['score'] for k,v in scores.items()}})
 for group in [a,b,intr,extra]:
  for k,x in group.items():
-  if x.get('status')!='ok':diagnostics[k]=x.get('status','missing')
-result={**old,'updated':now.isoformat(),'market':a,'macro':b,'intraday':intr,'manual':manual,'extra':extra,'diagnostics':diagnostics,'factors':market_factors['台股'],'market_factors':market_factors,'factor_notes':factor_notes,'weights':weights,'scores':scores,'history':history[-1460:]}
+  if x.get('status') not in ('ok','research'):diagnostics.setdefault(k,x.get('status','missing'))
+result={**old,'ai_budget':ai_budget,'updated':now.isoformat(),'market':a,'macro':b,'intraday':intr,'manual':manual,'extra':extra,'diagnostics':diagnostics,'factors':market_factors['台股'],'market_factors':market_factors,'factor_notes':factor_notes,'weights':weights,'scores':scores,'history':history[-1460:]}
 tmp=P.with_suffix('.tmp');tmp.write_text(json.dumps(result,ensure_ascii=False,allow_nan=False));tmp.replace(P)

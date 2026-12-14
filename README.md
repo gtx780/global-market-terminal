@@ -22,3 +22,8 @@ V2 新增 FRED 官方 API / CSV 備援、FRED 匯率日線備援、IMF 全年 GD
 先在 GitHub Desktop Fetch origin / Pull origin，再解壓並複製本包內容到原 repository 根目錄，保留 site/data.json、manual.json、.git。Commit to main、Push origin，至 Actions 手動 Run workflow。原 FRED_API_KEY 不變。排程 UTC 01/07/13/19。
 
 新增 enrich.py、官方 SEP 表格嘗試擷取、官方發布索引、新聞 RSS 索引、個股估值、同日淨流動性代理。台灣 GDP/M1B/M2 官方數值解析、新聞淨流量數字自動解析、精確 FedWatch、月度購債計畫及 GDP 修正自動計算尚未完成。可自行建立 releases.json 補入經核實的數字（不含金鑰），格式為物件，鍵名例如「全球基金流向」「美國基金流向」「台灣GDP官方」「台灣貨幣」「購債政策」「GDP預測修正」，每項包含 value、source、asof、basis。基金 value 為分類到數字的映射，單位億美元；GDP value 為年份到百分比的映射。手動資料標 manual，不自動當成新資料。不要使用未核實的新聞數字。GDP 評分仍使用 IMF 同口徑，調整為水準及放緩綜合，未回測。舊分數歷史保留但模型版本不同，不宜直接比較。
+
+## V3.0 AI 搜尋增量升級
+沿用 FRED_API_KEY、GEMINI_API_KEY；OpenAI 選用 OPENAI_API_KEY。Settings → Secrets and variables → Actions → Variables 可設定 AI_PROVIDER=gemini 或 openai、GEMINI_MODEL（預設 gemini-2.5-flash）、OPENAI_MODEL（預設 gpt-6.2，亦可填帳戶實際可用的 GPT-6.3 API ID）、AI_DAILY_LIMIT=8、AI_BACKUP=true。模型名稱及搜尋權限需實測。每次最多兩個研究主題，失敗才切換；每日最多八次本地計數，並非硬性供應商費用上限，工作流程未成功提交時可能漏計。搜尋工具可能一次產生多個付費查詢。不要啟用付費帳單除非接受費用。
+
+AI 結果以獨立研究卡顯示，要求引用及日期，檢查 API 搜尋引用存在，不代表逐筆數字核實。未將 AI 文字直接轉入正式資金流量圖或評分。Google 搜尋建議以查詢連結呈現；正式公開使用前請確認 Google Grounding 顯示、保存與授權條款。原有官方資料擷取與圖表保留，尚未修復全部官方端點。先 Fetch/Pull origin，解壓覆蓋，Commit、Push，再 Run workflow。不要刪除 data.json、manual.json、releases.json 或 .git。API 金鑰不寫入檔案。尚未進行實際外部 API 測試。
