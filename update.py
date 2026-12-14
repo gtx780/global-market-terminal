@@ -62,7 +62,7 @@ def imf():
  return {'value':out,'source':'IMF WEO DataMapper NGDP_RPCH','asof':now.date().isoformat(),'status':'ok'}
 collect('台美全年GDP預測',imf)
 def foreign():
- j=get('https://www.twse.com.tw/rwd/zh/fund/BFI82',params={'response':'json','dayDate':now.astimezone(dt.timezone(dt.timedelta(hours=8))).strftime('%Y%m%d'),'type':'day'}).json()
+ j=get('https://www.twse.com.tw/rwd/zh/fund/BFI82',params={'response':'json','date':now.astimezone(dt.timezone(dt.timedelta(hours=8))).strftime('%Y%m%d'),'type':'day'}).json()
  rows=j['data']; row=next(r for r in rows if '外資及陸資' in str(r[0]) and '自營商' not in str(r[0])); v=float(str(row[3]).replace(',',''))
  date=str(j.get('date','')); assert len(date)==8 and date.isdigit()
  return {'series':[[date[:4]+'-'+date[4:6]+'-'+date[6:],v]],'source':'TWSE BFI82 外資及陸資淨買賣超 TWD','asof':date[:4]+'-'+date[4:6]+'-'+date[6:],'status':'ok'}
@@ -80,6 +80,10 @@ from ai_research import research
 try: ai_budget=research(now,old,extra,diagnostics)
 except Exception as e:
  diagnostics["AI research"]=type(e).__name__; ai_budget=old.get("ai_budget",{})
+from metrics import integrate
+try: metric_rows,valuations=integrate(now,old,extra,diagnostics,b)
+except Exception as e:
+ diagnostics['V3.1 metrics']=type(e).__name__;metric_rows=old.get('metric_rows',{});valuations={}
 for k,alt in [('USD/TWD','台幣官方日線'),('USD/JPY','日圓官方日線'),('USD/KRW','韓元官方日線')]:
  if a[k].get('status')!='ok' and b[alt].get('status')=='ok':a[k]=dict(b[alt],source=b[alt]['source']+'（日線備援）')
 def delta(d,k,n):
@@ -105,6 +109,8 @@ for k,w in weights.items():
   f[5]=signal(.6*(nxt-baseline)+.2*(current-baseline)+.2*(nxt-current),2);notes[5]='IMF GDP 水準與放緩綜合（未回測）'
  z=extra['台股外資淨買賣超']
  if k=='台股' and fresh(z,5):f[7]=signal(z['series'][-1][1]/1e9,20);notes[7]='TWSE單日外資淨買賣超（非全球基金流）'
+ v=valuations.get('TW' if k=='台股' else 'US',{}); pct=v.get('stats',{}).get('10',{}).get('percentile')
+ if v.get('status')=='ok' and pct is not None:f[6]=signal((50-pct)/25);notes[6]='歷史本益比分位（未回測）'
  for i,key in manualkeys.items():
   v=mv(key)
   if isinstance(v,(int,float)) and math.isfinite(v) and -2<=v<=2:f[i]=v;notes[i]='人工資料：'+key
@@ -113,5 +119,5 @@ history=old.get('history',[]);history.append({'time':now.isoformat(),**{k:v['sco
 for group in [a,b,intr,extra]:
  for k,x in group.items():
   if x.get('status') not in ('ok','research'):diagnostics.setdefault(k,x.get('status','missing'))
-result={**old,'ai_budget':ai_budget,'updated':now.isoformat(),'market':a,'macro':b,'intraday':intr,'manual':manual,'extra':extra,'diagnostics':diagnostics,'factors':market_factors['台股'],'market_factors':market_factors,'factor_notes':factor_notes,'weights':weights,'scores':scores,'history':history[-1460:]}
+result={**old,'ai_budget':ai_budget,'metric_rows':metric_rows,'valuations':valuations,'updated':now.isoformat(),'market':a,'macro':b,'intraday':intr,'manual':manual,'extra':extra,'diagnostics':diagnostics,'factors':market_factors['台股'],'market_factors':market_factors,'factor_notes':factor_notes,'weights':weights,'scores':scores,'history':history[-1460:]}
 tmp=P.with_suffix('.tmp');tmp.write_text(json.dumps(result,ensure_ascii=False,allow_nan=False));tmp.replace(P)

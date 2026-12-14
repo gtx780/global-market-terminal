@@ -27,3 +27,6 @@ V2 新增 FRED 官方 API / CSV 備援、FRED 匯率日線備援、IMF 全年 GD
 沿用 FRED_API_KEY、GEMINI_API_KEY；OpenAI 選用 OPENAI_API_KEY。Settings → Secrets and variables → Actions → Variables 可設定 AI_PROVIDER=gemini 或 openai、GEMINI_MODEL（預設 gemini-2.5-flash）、OPENAI_MODEL（預設 gpt-6.2，亦可填帳戶實際可用的 GPT-6.3 API ID）、AI_DAILY_LIMIT=8、AI_BACKUP=true。模型名稱及搜尋權限需實測。每次最多兩個研究主題，失敗才切換；每日最多八次本地計數，並非硬性供應商費用上限，工作流程未成功提交時可能漏計。搜尋工具可能一次產生多個付費查詢。不要啟用付費帳單除非接受費用。
 
 AI 結果以獨立研究卡顯示，要求引用及日期，檢查 API 搜尋引用存在，不代表逐筆數字核實。未將 AI 文字直接轉入正式資金流量圖或評分。Google 搜尋建議以查詢連結呈現；正式公開使用前請確認 Google Grounding 顯示、保存與授權條款。原有官方資料擷取與圖表保留，尚未修復全部官方端點。先 Fetch/Pull origin，解壓覆蓋，Commit、Push，再 Run workflow。不要刪除 data.json、manual.json、releases.json 或 .git。API 金鑰不寫入檔案。尚未進行實際外部 API 測試。
+
+## V3.1
+覆蓋原 repo（保留 site/data.json、manual.json、releases.json），Commit / Push / Run workflow。新增 metrics.py。AI JSON 行需精確匹配搜尋引用、日期、單位；不等於獨立核實，AI 流量不納入評分。美股歷史來源 Multpl，台股 TWSE C04001 月報逐次回補最多12月/次，解析失敗保留缺值。歷史至少90%月數才計算平均與分位；估值因子沿用原10%權重。台股為上市市場口徑，不保證與加權指數完全相同。預估本益比/PB/台債殖利率為AI引用資料，可能缺值。利差非完整風險溢價。未實測外部API，請查看診斷。公開展示前確認各來源授權。
