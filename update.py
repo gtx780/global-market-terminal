@@ -18,6 +18,7 @@ def fallback(group,k,e):
  print(k,type(e).__name__); return dict(old.get(group,{}).get(k,{}),status='stale' if old.get(group,{}).get(k,{}).get('series') or old.get(group,{}).get(k,{}).get('value') else 'missing')
 a={}; b={}; intr={}; diagnostics={}
 fred.update({'FED持有公債':'TREAST','FED持有MBS':'WSHOMCB','美國2年公債殖利率':'DGS2','美國30年公債殖利率':'DGS30','殖利率曲線':'T10Y2Y','VIX':'VIXCLS','GDPNow':'GDPNOW','政策利率上限':'DFEDTARU','政策利率下限':'DFEDTARL','台幣官方日線':'DEXTAUS','日圓官方日線':'DEXJPUS','韓元官方日線':'DEXKOUS'})
+fred.update({'美國3個月公債殖利率':'DGS3MO','美國5年公債殖利率':'DGS5','美國20年公債殖利率':'DGS20','10年－3個月利差':'T10Y3M','投資級信用利差':'BAMLC0A0CM'})
 def get(url,**kw):
  r=requests.get(url,timeout=20,**kw);r.raise_for_status();return r
 
@@ -121,7 +122,7 @@ for k,w in weights.items():
   v=mv(key)
   if isinstance(v,(int,float)) and math.isfinite(v) and -2<=v<=2:f[i]=v;notes[i]='人工資料：'+key
  coverage=sum(x for x,v in zip(w,f) if v is not None);scores[k]={'coverage':coverage,'score':round(50+25*sum(x*v for x,v in zip(w,f) if v is not None)/coverage,1) if coverage>=50 else None};market_factors[k]=f;factor_notes[k]=notes
-history=old.get('history',[]);history.append({'time':now.isoformat(),**{k:v['score'] for k,v in scores.items()}})
+history=old.get('history',[]);history.append({'time':now.isoformat(),'model':'V3.3','coverage':{k:v['coverage'] for k,v in scores.items()},**{k:v['score'] for k,v in scores.items()}})
 for group in [a,b,intr,extra]:
  for k,x in group.items():
   if x.get('status') not in ('ok','research'):diagnostics.setdefault(k,x.get('status','missing'))
