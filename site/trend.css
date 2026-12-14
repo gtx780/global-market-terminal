@@ -1,0 +1,30 @@
+#trendPanel{font-variant-numeric:tabular-nums;--amber:#efb65d;--muted:#a6b6cb;--rule:#30435b}
+#trendPanel .strip,#trendPanel .switch,#trendPanel .readout{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#trendPanel .strip{justify-content:space-between;margin-bottom:12px}
+#trendPanel .switch{gap:4px}
+#trendPanel button{cursor:pointer;font-weight:600}
+#trendPanel button[aria-pressed=true]{color:#101b2b;background:var(--amber);border-color:var(--amber)}
+#trendPanel .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#trendPanel .board{padding:0;background:#111e31;border:1px solid var(--rule);border-radius:6px;overflow:hidden;min-width:0}
+#trendPanel .head{padding:15px 18px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+#trendPanel .head b{font-size:18px}
+#trendPanel .head strong{font:600 24px monospace}
+#trendPanel small,#trendPanel .sub{color:var(--muted);font-size:13px}
+#trendPanel .head small{display:block;margin-top:4px}
+#trendPanel .scores{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--rule)}
+#trendPanel .cell{padding:12px 16px;background:#152235;border-right:1px solid var(--rule)}
+#trendPanel .cell:last-child{border-right:0}
+#trendPanel .cell.selected{box-shadow:inset 0 -2px var(--amber);background:#1e3048}
+#trendPanel .cell b{display:block;font:600 28px monospace;margin:5px 0}
+#trendPanel .readout{justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--rule);font-size:14px}
+#trendPanel .plot{padding:12px 14px 3px}
+#trendPanel svg{display:block;height:auto;width:100%}
+#trendPanel .legend{display:flex;justify-content:space-between;gap:5px;font-size:13px}
+#trendPanel details{padding:12px 16px;border-top:1px solid var(--rule);line-height:1.65}
+#trendPanel summary{cursor:pointer;color:var(--amber);font-weight:600}
+#trendPanel td:last-child{text-align:right;font-family:monospace}
+#trendPanel .neutral{color:var(--amber)}
+#trendPanel p{font-size:14px;line-height:1.65;margin:8px 0}
+#trendPanel .rules{margin-top:12px;background:#111e31;border:1px solid var(--rule);border-radius:5px}
+@media(max-width:900px){#trendPanel .pair{grid-template-columns:1fr}}
+@media(max-width:540px){main{padding:12px}#trendPanel .cell{padding:10px 8px;font-size:14px}#trendPanel .cell b{font-size:24px}#trendPanel .head{padding:12px 9px}#trendPanel .head strong{font-size:20px}#trendPanel .readout{padding:10px;gap:6px;font-size:13px}#trendPanel .sub,#trendPanel small{font-size:12px}#trendPanel button{padding:8px 6px}#trendPanel .legend{font-size:12px}#trendPanel td{font-size:13px;padding:5px}}

@@ -31,10 +31,20 @@ def fredseries(t):
   except Exception as e:diagnostics['FRED API '+t]=type(e).__name__+'；改用 CSV'
  r=get('https://fred.stlouisfed.org/graph/fredgraph.csv',params={'id':t,'cosd':str((now-dt.timedelta(days=800)).date())});f=pd.read_csv(io.StringIO(r.text));return entry(pd.Series(pd.to_numeric(f.iloc[:,1],errors='coerce').values,index=pd.to_datetime(f.iloc[:,0])),'FRED CSV '+t)
 
+from trend import MARKETS, refresh
+trends={}
 for k,t in markets.items():
  try:
-  h=yf.Ticker(t).history(period='3mo',interval='1d',auto_adjust=True,timeout=15); a[k]=entry(h.Close,'Yahoo Finance '+t)
+  h=yf.Ticker(t).history(period='2y' if k in MARKETS else '3mo',interval='1d',auto_adjust=True,timeout=15)
+  closes=h.Close
+  if k in MARKETS:
+   trends[k]=refresh(points(closes),k,now,'Yahoo Finance '+t,old.get('trends',{}).get(k))
+   closes=closes[closes.index>=closes.index.max()-pd.DateOffset(months=3)]
+  a[k]=entry(closes,'Yahoo Finance '+t)
  except Exception as e:a[k]=fallback('market',k,e)
+ if k in MARKETS:
+  if k not in trends:trends[k]=refresh([],k,now,'Yahoo Finance '+t,old.get('trends',{}).get(k))
+  if trends[k]['status']!='ok':diagnostics[k+'技術趨勢']='日線不足或未更新'
  if k.startswith('USD/'):
   try:intr[k]=entry(yf.Ticker(t).history(period='1d',interval='5m',timeout=15).Close,'Yahoo Finance '+t)
   except Exception as e:intr[k]=fallback('intraday',k,e)
@@ -105,15 +115,14 @@ p=delta(b,'金融緊縮NFCI',4); fx=[change(a,k,20) for k in ['USD/TWD','USD/JPY
 base=[rate,qe,signal(change(b,'M2',12),3),signal(-p,.15) if p is not None else None,signal(change(a,'WTI原油',20),-10),None,None,None,signal(-sum(fx)/len(fx),2) if len(fx)>=2 else None]
 weights={'台股':[15,10,10,10,5,10,10,15,15],'美股':[20,15,10,15,5,10,10,10,5]}
 manualkeys={0:'升降息機率',1:'購債與QE',5:'GDP預估',6:'企業獲利與估值',7:'實際資金流'}
+from gdp import evaluate
+gdp_archive,gdp_details=evaluate(extra,old,now.date())
 scores={}; market_factors={}; factor_notes={}
 for k,w in weights.items():
  f=base.copy(); notes=['2年殖利率與隔夜利率差（代理）','公債及MBS持有量4週變化（代理）','M2年增率','NFCI四週變化','WTI約一月變化','IMF全年GDP預測差','缺少估值','缺少實際資金流','三幣平均約一月變化']
- g=extra['台美全年GDP預測']; c='TWN' if k=='台股' else 'USA'
- official=extra.get('台灣GDP官方' if c=='TWN' else 'FED SEP',{}); ov=official.get('value',{}); ov=ov if c=='TWN' else ov.get('GDP',{}); current=ov.get(str(now.year)); nxt=ov.get(str(now.year+1)); official_ok=official.get('status') in ('ok','seed','manual') and current is not None and nxt is not None
- if official_ok or g.get('status')=='ok':
-  if not official_ok: current=g['value'][c+' '+str(now.year)]; nxt=g['value'][c+' '+str(now.year+1)]
-  baseline=3 if c=='TWN' else 2
-  f[5]=signal(.6*(nxt-baseline)+.2*(current-baseline)+.2*(nxt-current),2);notes[5]=('主計總處' if c=='TWN' else 'FED SEP Q4/Q4')+' GDP（未回測）' if official_ok else 'IMF GDP 備援（未回測）'
+ detail=gdp_details.get(k,{})
+ f[5]=detail.get('score')
+ notes[5]=detail.get('note','GDP 資料不足')
  z=extra['台股外資淨買賣超']
  if k=='台股' and fresh(z,5):f[7]=signal(z['series'][-1][1]/1e9,20);notes[7]='TWSE單日外資淨買賣超（非全球基金流）'
  v=valuations.get('TW' if k=='台股' else 'US',{}); pct=v.get('stats',{}).get('10',{}).get('percentile')
@@ -122,9 +131,9 @@ for k,w in weights.items():
   v=mv(key)
   if isinstance(v,(int,float)) and math.isfinite(v) and -2<=v<=2:f[i]=v;notes[i]='人工資料：'+key
  coverage=sum(x for x,v in zip(w,f) if v is not None);scores[k]={'coverage':coverage,'score':round(50+25*sum(x*v for x,v in zip(w,f) if v is not None)/coverage,1) if coverage>=50 else None};market_factors[k]=f;factor_notes[k]=notes
-history=old.get('history',[]);history.append({'time':now.isoformat(),'model':'V3.3','coverage':{k:v['coverage'] for k,v in scores.items()},**{k:v['score'] for k,v in scores.items()}})
+history=old.get('history',[]);history.append({'time':now.isoformat(),'model':'V3.4.2','coverage':{k:v['coverage'] for k,v in scores.items()},**{k:v['score'] for k,v in scores.items()}})
 for group in [a,b,intr,extra]:
  for k,x in group.items():
   if x.get('status') not in ('ok','research'):diagnostics.setdefault(k,x.get('status','missing'))
-result={**old,'flow_history':flow_history,'ai_budget':ai_budget,'metric_rows':metric_rows,'valuations':valuations,'updated':now.isoformat(),'market':a,'macro':b,'intraday':intr,'manual':manual,'extra':extra,'diagnostics':diagnostics,'factors':market_factors['台股'],'market_factors':market_factors,'factor_notes':factor_notes,'weights':weights,'scores':scores,'history':history[-1460:]}
+result={**old,'trends':trends,'gdp_archive':gdp_archive,'gdp_details':gdp_details,'flow_history':flow_history,'ai_budget':ai_budget,'metric_rows':metric_rows,'valuations':valuations,'updated':now.isoformat(),'market':a,'macro':b,'intraday':intr,'manual':manual,'extra':extra,'diagnostics':diagnostics,'factors':market_factors['台股'],'market_factors':market_factors,'factor_notes':factor_notes,'weights':weights,'scores':scores,'history':history[-1460:]}
 tmp=P.with_suffix('.tmp');tmp.write_text(json.dumps(result,ensure_ascii=False,allow_nan=False));tmp.replace(P)

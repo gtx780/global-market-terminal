@@ -38,6 +38,9 @@ def enrich(now, old, macro, extra, diagnostics):
    if '金融情況' in t:links.append({'title':t,'url':requests.compat.urljoin(url,a['href'])})
   if not links:raise ValueError('No release links')
   return record(links[:8],url,basis='官方發布索引，尚未解析數值')
+ def twforecast():
+  from gdp import taiwan_release
+  return taiwan_release(fetch,now.date())
  def twgdp():
   url='https://www.dgbas.gov.tw/'
   soup=BeautifulSoup(fetch(url).text,'html.parser'); links=[]
@@ -59,7 +62,7 @@ def enrich(now, old, macro, extra, diagnostics):
     except Exception:pass
   if not out:raise ValueError('No valuation')
   return record(out,'Yahoo Finance 非官方',basis='個股估值快照，非指數估值')
- for k,fn in [('FED SEP',sep),('基金流向新聞索引',news),('台灣央行發布索引',twmoney),('主計總處發布索引',twgdp),('企業估值',valuations)]:
+ for k,fn in [('FED SEP',sep),('台灣GDP官方',twforecast),('基金流向新聞索引',news),('台灣央行發布索引',twmoney),('主計總處發布索引',twgdp),('企業估值',valuations)]:
   try:extra[k]=fn()
   except Exception as e:
    extra[k]=dict(old.get('extra',{}).get(k,{}),status='stale' if old.get('extra',{}).get(k,{}).get('value') else 'missing');diagnostics[k]=type(e).__name__
