@@ -51,8 +51,15 @@ def integrate(now,old,extra,diag,macro):
      if len(td)!=2:continue
      try:d=dt.datetime.strptime(td[0].get_text(strip=True),'%b %d, %Y').date(); v=number(td[1].get_text(strip=True)); assert 0<v<150; h[d.isoformat()]=v
      except Exception:continue
-    assert len(h)>=60;hist.update(h);source=url
-   except Exception as e:diag['US PE history']=type(e).__name__
+    assert len(h)>=60;hist=h;source=url
+   except Exception as e:
+    diag['US PE history']=type(e).__name__+' '+str(e)[:180]
+    try:
+     from adapters import shiller
+     h,source=shiller()
+     # Do not mix monthly-average Shiller and another provider's series.
+     hist=h;diag['US PE history fallback']=source
+    except Exception as e:diag['US PE history fallback']=type(e).__name__+' '+str(e)[:180]
   else:
    try:
     import zipfile,io,pandas as pd
@@ -74,14 +81,16 @@ def integrate(now,old,extra,diag,macro):
          if any('本益比' in s for s in row):idx=next(i for i,s in enumerate(row) if '本益比' in s);continue
          if idx is not None and len(row)>idx and any(s.strip() in ('大盤','全體上市股票','全體上市公司','全市場','合計') for s in row[:idx]):
           v=number(row[idx]);assert 0<v<150;hist[d.isoformat()]=v;break
-     except Exception:continue
+     except Exception as e:diag['TW PE '+d.strftime('%Y-%m')]=type(e).__name__+' '+str(e)[:120];continue
     source='TWSE C04001 月報（上市市場口徑）';diag['TW PE history']=f'{len(hist)} 月；逐次回補，未解析月份保留缺值'
    except Exception as e:diag['TW PE history']=type(e).__name__
   pts=sorted([d,v] for d,v in hist.items()); latest=pts[-1] if pts else None; ai=rows.get(c+':pe',{}); current=latest[1] if latest else ai.get('value'); asof=latest[0] if latest else ai.get('asof'); status='ok' if latest and (now.date()-dt.date.fromisoformat(latest[0])).days<=65 else 'stale' if latest else ai.get('status','missing')
+  if ai.get('value') is not None and (not asof or ai['asof']>asof):
+   current=ai['value'];asof=ai['asof'];status=ai['status']
   # Monthly samples, not daily-weighted. Require at least 90% coverage.
   stats={}
   for years in (5,10):
    monthly={d[:7]:v for d,v in pts if 0<=(now.date()-dt.date.fromisoformat(d)).days<=365.25*years}; vals=list(monthly.values());stats[str(years)]={'count':len(vals),'mean':statistics.mean(vals) if len(vals)>=years*12*.9 else None,'percentile':100*sum(v<=current for v in vals)/len(vals) if current and len(vals)>=years*12*.9 else None}
   y=macro.get('美國10年公債殖利率',{}); bond=y.get('series',[])[-1][1] if c=='US' and y.get('status')=='ok' and y.get('series') else rows.get('TW:yield',{}).get('value') if c=='TW' else None
-  valuations[c]={'series':pts,'source':source or old.get('valuations',{}).get(c,{}).get('source') or ai.get('source'),'asof':asof,'status':status,'pe':current,'forward':rows.get(c+':forward',{}),'pb':rows.get(c+':pb',{}),'stats':stats,'earnings_yield':100/current if current else None,'bond':bond,'spread':100/current-bond if current and bond is not None else None}
+  valuations[c]={'series':pts,'source':(ai.get('source') if status=='ai_cited' else None) or source or old.get('valuations',{}).get(c,{}).get('source') or ai.get('source'),'asof':asof,'status':status,'pe':current,'forward':rows.get(c+':forward',{}),'pb':rows.get(c+':pb',{}),'stats':stats,'earnings_yield':100/current if current else None,'bond':bond,'spread':100/current-bond if current and bond is not None else None}
  return rows,valuations

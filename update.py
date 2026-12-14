@@ -7,6 +7,7 @@ import yfinance as yf
 P=pathlib.Path('site/data.json'); now=dt.datetime.now(dt.timezone.utc)
 old=json.loads(P.read_text()) if P.exists() else {}
 markets={'台股':'^TWII','美股':'^GSPC','Nasdaq':'^IXIC','科技七巨頭':'MAGS','美國半導體':'SOXX','美國金融':'XLF','美國能源':'XLE','美國公用事業':'XLU','台灣晶圓代工':'2330.TW','台灣伺服器':'2382.TW','台灣散熱':'3017.TW','台灣PCB':'2368.TW','台灣電源':'2308.TW','台灣記憶體':'2408.TW','台灣金融':'2881.TW','大宗商品':'DBC','WTI原油':'CL=F','Brent原油':'BZ=F','天然氣':'NG=F','黃金':'GC=F','白銀':'SI=F','銅':'HG=F','短期美國公債':'SHY','中期美國公債':'IEF','長期美國公債':'TLT','短期投資級公司債':'VCSH','長期投資級公司債':'VCLT','短期高收益公司債':'SJNK','高收益公司債':'HYG','短期國庫券':'BIL','USD/TWD':'TWD=X','USD/JPY':'JPY=X','USD/KRW':'KRW=X','美元指數':'DX-Y.NYB'}
+markets.update({'道瓊':'^DJI','費城半導體':'^SOX','日經':'^N225','韓國股市':'^KS11','鉑金':'PL=F','鈀金':'PA=F','玉米':'ZC=F','小麥':'ZW=F','黃豆':'ZS=F'})
 fred={'M2':'M2SL','FED總資產':'WALCL','財政部TGA':'WTREGEN','逆回購':'RRPONTSYD','金融緊縮NFCI':'NFCI','高收益信用利差':'BAMLH0A0HYM2','有效聯邦基金利率':'DFF','美國10年公債殖利率':'DGS10'}
 def points(s):
  return [[str(i.isoformat()),round(float(v),6)] for i,v in s.dropna().items()]
@@ -54,7 +55,7 @@ def mv(k):
 extra={}; details={}
 def collect(k,fn):
  try:extra[k]=fn()
- except Exception as e:extra[k]=fallback('extra',k,e);diagnostics[k]=type(e).__name__
+ except Exception as e:extra[k]=fallback('extra',k,e);diagnostics[k]=type(e).__name__+' '+str(e)[:500]
 def imf():
  j=get('https://www.imf.org/external/datamapper/api/v1/NGDP_RPCH/USA/TWN').json()['values']['NGDP_RPCH']; out={}
  for c in ['USA','TWN']:
@@ -66,14 +67,15 @@ def foreign():
  rows=j['data']; row=next(r for r in rows if '外資及陸資' in str(r[0]) and '自營商' not in str(r[0])); v=float(str(row[3]).replace(',',''))
  date=str(j.get('date','')); assert len(date)==8 and date.isdigit()
  return {'series':[[date[:4]+'-'+date[4:6]+'-'+date[6:],v]],'source':'TWSE BFI82 外資及陸資淨買賣超 TWD','asof':date[:4]+'-'+date[4:6]+'-'+date[6:],'status':'ok'}
-collect('台股外資淨買賣超',foreign)
+from adapters import foreign as foreign_v32, nyfed as nyfed_v32
+collect('台股外資淨買賣超',lambda:foreign_v32(now))
 def nyfed():
  j=get('https://markets.newyorkfed.org/api/tsy/all/results/last/30.json').json(); ops=j.get('operations',[]); rows=[]
  for o in ops:
   if 'purchase' in str(o.get('operationType','')).lower() and o.get('totalAmtAccepted') is not None:rows.append([str(o['operationDate']),float(o['totalAmtAccepted'])])
  if not rows:raise ValueError('No verified purchase records')
  return {'series':sorted(rows),'source':'NY Fed Treasury operations accepted amounts USD','asof':max(x[0] for x in rows),'status':'ok'}
-collect('NY Fed 公債購買成交',nyfed)
+collect('NY Fed 公債購買成交',nyfed_v32)
 from enrich import enrich
 enrich(now,old,b,extra,diagnostics)
 from ai_research import research
@@ -83,7 +85,7 @@ except Exception as e:
 from metrics import integrate
 try: metric_rows,valuations=integrate(now,old,extra,diagnostics,b)
 except Exception as e:
- diagnostics['V3.1 metrics']=type(e).__name__;metric_rows=old.get('metric_rows',{});valuations={}
+ diagnostics['V3.1 metrics']=type(e).__name__;metric_rows=old.get('metric_rows',{});valuations=old.get('valuations',{})
 for k,alt in [('USD/TWD','台幣官方日線'),('USD/JPY','日圓官方日線'),('USD/KRW','韓元官方日線')]:
  if a[k].get('status')!='ok' and b[alt].get('status')=='ok':a[k]=dict(b[alt],source=b[alt]['source']+'（日線備援）')
 def delta(d,k,n):
