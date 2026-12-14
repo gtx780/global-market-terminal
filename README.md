@@ -17,3 +17,8 @@
 先在 GitHub Desktop Fetch origin / Pull origin，備份本機檔案。將 ZIP 內檔案覆蓋到現有 repository 根目錄，包含 .github/workflows/update.yml。不要刪除 site/data.json 或 manual.json（升級包刻意不含這兩個檔案）。Commit to main → Push origin → Actions → Update market terminal → Run workflow。原網址與排程不變。FRED_API_KEY 已設定即可，不要把金鑰寫入檔案。
 
 V2 新增 FRED 官方 API / CSV 備援、FRED 匯率日線備援、IMF 全年 GDP、TWSE BFI82、NY Fed 公債購買成交擷取嘗試、分市場因子、診斷及指針圖。利率因子是2年殖利率與隔夜利率差，不是 FedWatch 機率；QE 因子是持有量變化，不是購債政策分類。NY Fed 成交記錄不代表完整月度購債計畫。IMF 日期是擷取日，不是預測發布日。美股實際基金流、企業估值、FinMind、台灣央行、CFTC、ICI 尚未自動串接。手動欄位仍可用。缺失資料不計分，快取標 stale。模型未回測。外部 API 未做線上整合測試，TWSE/NY Fed 格式可能需調整。覆蓋率不能保證。若全部新增代理及 GDP 成功，台股可達75%（外資成功則90%），美股80%。
+
+## V2.1 升級（覆蓋包）
+先在 GitHub Desktop Fetch origin / Pull origin，再解壓並複製本包內容到原 repository 根目錄，保留 site/data.json、manual.json、.git。Commit to main、Push origin，至 Actions 手動 Run workflow。原 FRED_API_KEY 不變。排程 UTC 01/07/13/19。
+
+新增 enrich.py、官方 SEP 表格嘗試擷取、官方發布索引、新聞 RSS 索引、個股估值、同日淨流動性代理。台灣 GDP/M1B/M2 官方數值解析、新聞淨流量數字自動解析、精確 FedWatch、月度購債計畫及 GDP 修正自動計算尚未完成。可自行建立 releases.json 補入經核實的數字（不含金鑰），格式為物件，鍵名例如「全球基金流向」「美國基金流向」「台灣GDP官方」「台灣貨幣」「購債政策」「GDP預測修正」，每項包含 value、source、asof、basis。基金 value 為分類到數字的映射，單位億美元；GDP value 為年份到百分比的映射。手動資料標 manual，不自動當成新資料。不要使用未核實的新聞數字。GDP 評分仍使用 IMF 同口徑，調整為水準及放緩綜合，未回測。舊分數歷史保留但模型版本不同，不宜直接比較。
