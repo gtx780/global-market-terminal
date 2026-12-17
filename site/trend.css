@@ -28,3 +28,15 @@
 #trendPanel .rules{margin-top:12px;background:#111e31;border:1px solid var(--rule);border-radius:5px}
 @media(max-width:900px){#trendPanel .pair{grid-template-columns:1fr}}
 @media(max-width:540px){main{padding:12px}#trendPanel .cell{padding:10px 8px;font-size:14px}#trendPanel .cell b{font-size:24px}#trendPanel .head{padding:12px 9px}#trendPanel .head strong{font-size:20px}#trendPanel .readout{padding:10px;gap:6px;font-size:13px}#trendPanel .sub,#trendPanel small{font-size:12px}#trendPanel button{padding:8px 6px}#trendPanel .legend{font-size:12px}#trendPanel td{font-size:13px;padding:5px}}
+.qLine,#qTools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#qTools{margin-bottom:12px}
+#qTools button{cursor:pointer}
+[data-feed]{background:#0c1728;padding:12px 16px;border-top:1px solid #30435b;font-variant-numeric:tabular-nums}
+[data-feed] .qLine{margin-bottom:6px;font-size:13px}
+[data-feed] .qLine strong{font:600 26px monospace}
+[data-feed] .qLine b{font-size:15px}
+[data-feed] small,.qLine .sub{color:#a6b6cb;font-size:12px}
+.qWarn{color:#ffc372}
+#trendPanel .board .head strong{font-size:16px;color:#a6b6cb}
+#assetcards [data-feed]{margin:10px -6px;padding:10px;border-radius:4px}
+#assetcards [data-feed] strong{font-size:21px}

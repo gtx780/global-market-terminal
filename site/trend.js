@@ -24,12 +24,13 @@
   }
   function board(m,d) {
     const t=d.trends?.[m], title=m==='台股'?'台股 · 加權指數':'美股 · S&P 500'
-    if(!t?.horizons)return `<article class="card">${title}<p>完整日線不足，暫不評分。請等待資料更新。</p></article>`
+    if(!t?.horizons)return `<article class="card">${title}<div data-feed="${m}"></div><p>完整日線不足，暫不評分。請等待資料更新。</p></article>`
     const h=t.horizons[windows[active]], year=t.horizons['長期']
     const row=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`
     return `<article class="board"><div class="head">
       <div><b>${title}</b><small>${esc(t.asof)} 收盤 ${t.status!=='ok'?'<span class="neutral">｜舊資料</span>':''}</small></div>
-      <div style="text-align:right"><strong>${fmt(t.close)}</strong><small>總經評分　${fmt(d.scores?.[m]?.score,1)} / 100</small></div></div>
+      <div style="text-align:right"><strong>收盤 ${fmt(t.close)}</strong><small>總經評分　${fmt(d.scores?.[m]?.score,1)} / 100</small></div></div>
+      <div data-feed="${m}"></div>
       <div class="scores">${windows.map((w,i)=>{const a=t.horizons[w];return `<div class="cell ${i===active?'selected':''}"><small>${w} · ${spans[i]}</small><div class="${tone(a.score)}"><b>${fmt(a.score,1)}</b>${esc(a.label)}</div></div>`}).join('')}</div>
       <div class="readout"><span>距 252 日高點 <b class="down">${pct(year.drawdown)}</b></span><span>回撤風險 <b class="${year.drawdown<=-.1?'down':year.drawdown<=-.05?'neutral':'up'}">${esc(t.risk)}</b></span></div>
       ${plot(t.series,active)}
@@ -47,7 +48,7 @@
   window.renderTrends=(data)=>{
     const panel=document.getElementById('trendPanel')
     panel.innerHTML=`<div class="strip"><div class="switch">${windows.map((w,i)=>`<button type="button" aria-pressed="${active===i}">${w} ${spans[i]}</button>`).join('')}</div>
-      <span class="sub">切換走勢與明細 · 技術分數獨立於總經評分</span></div>
+      <span class="sub">切換收盤走勢與明細 · 盤中報價不計入技術分數</span></div>
       <div class="pair"></div>
       <details class="rules"><summary>如何解讀分數與風險？</summary>
       <p>0–100 分描述已發生的價格趨勢，分數不代表上漲機率。低於 20 為強勢空頭，20 至未滿 40 偏空，40 至未滿 60 震盪中性，60 至未滿 80 偏多，80 以上強勢多頭。規則尚未經績效回測。</p>
@@ -59,6 +60,7 @@
       active=i
       buttons.forEach((button,j)=>button.setAttribute('aria-pressed',String(i===j)))
       pair.innerHTML=['台股','美股'].map(m=>board(m,data)).join('')
+      window.quoteFeed?.paint()
     }
     buttons.forEach((button,i)=>button.onclick=()=>select(i))
     select(active)
